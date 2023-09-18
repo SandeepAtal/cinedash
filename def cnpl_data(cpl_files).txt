@@ -1,0 +1,17 @@
+def cnpl_data(cpl_files)
+	cpl_data = pd.DataFrame(columns =['BusinessPeriod', 'Date', 'CinemaSite', 'Film', 'Admits', 'HO Box Office Gross', 'Number of Sessions'])
+	for file in cpl_files:
+		df_itmdt = pd.read_excel(file,sheet_name='cpl_data',usecols='A:G')
+		cpl_data = cpl_data._append(df_itmdt)
+	cpl_data = cpl_data.drop('BusinessPeriod',axis=1)
+	
+	def get_weeknum(date):
+		date = date-timedelta(days=2)
+		weeknum=date.isocalendar().week
+		return weeknum
+	
+	cpl_data['week'] = cpl_data['Date'].apply(lambda x:get_weeknum(x))
+	cpl_data.columns = ['date','cinema','movie','admits','gbor','sessions','week']
+	cpl_data['atp'] = cpl_data['gbor']/cpl_data['admits']
+	cpl_data = cpl_data.drop('gbor',axis=1)
+	return cpl_data

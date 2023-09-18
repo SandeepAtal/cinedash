@@ -1,0 +1,62 @@
+import pandas as pd
+import re, glob, math, datetime
+from datetime import datetime as dt, timedelta
+import numpy as np
+
+cgv_keys_files = glob.glob('cgv_keys*')
+cgv_admits_files = glob.glob('cgv_admits*')
+
+cgv_keys = pd.DataFrame(columns=['movie_name','city','cinema','audi_type','show_id','start_time','url','date'])
+
+for file in cgv_keys_files:
+	df_itmdt = pd.read_csv(file)
+	date=re.findall('(?<=_keys )[0-9]+',file)[0]
+	date=dt.strptime(date,'%d%m%y')
+	date = dt.strftime(date,'%d/%m/%Y')	
+	df_itmdt['date']=date
+	cgv_keys = cgv_keys.append(df_itmdt)
+
+admits_cols=['url','Total Seats','Total Admits','ATP']
+
+cgv_admits = pd.DataFrame(columns=admits_cols)
+
+for file in cgv_admits_files:
+	df_itmdt = pd.read_csv(file,names=admits_cols)
+	cgv_admits = cgv_admits.append(df_itmdt)
+
+cgv_data = pd.merge(cgv_keys,cgv_admits,how='outer',on='url')
+
+cgv_data['NAN Admits']=cgv_data['Total Seats'].apply(lambda x:math.isnan(x))
+
+
+total_admits_mean = cgv_data['Total Admits'].mean()
+total_seats_mean = cgv_data['Total Seats'].mean()
+
+cgv_data['Total Admits'].fillna(value=total_admits_mean)
+cgv_data['Total Seats'].fillna(value=total_seats_mean)
+
+cgv_data['GBOR']=cgv_data['ATP']*cgv_data['Total Admits']
+
+cgv_data=cgv_data.drop(['audi_type','show_id','url','ATP'],axis=1 )
+
+def get_weeknum(date_string):
+	date=dt.strptime(date_string,'%d%m%y')
+	date = date-timedelta(days=2)
+	weeknum=date.isocalendar().week
+	return weeknum
+
+date=cgv_admits_files[0]
+date=re.findall('(?<=_admits_)[0-9]+',date)
+
+weeknum = get_weeknum(date[0])
+
+cgv_data['Week Number']=weeknum
+
+cgv_data.to_csv('cgv_data_week_'+str(weeknum)+'.csv')
+
+cgv_summary = pd.pivot_table(cgv_data,index=['Week Number','cinema','date','movie_name'],values=['Total Admits','Total Seats','GBOR'],aggfunc= np.sum)
+
+cgv_summary.to_csv('cgv_summary_week_'+str(weeknum)+'.csv')
+
+
+

@@ -1,0 +1,42 @@
+cinepolis_data = pd.read_excel('marketshare/02. Dashboard 2022 MSE v.2 (day-wise MS).xlsb',sheet_name='CNPL',header=1,usecols='B:M')
+competitor_data = pd.read_excel('marketshare/02. Dashboard 2022 MSE v.2 (day-wise MS).xlsb',sheet_name='Competitor',header=1,usecols='B:M')
+
+cinepolis_data = cinepolis_data[list(competitor_data.columns)]
+
+df = pd.concat([cinepolis_data,competitor_data],ignore_index=True)
+df = df.sort_values(['Year','Week'],ascending=[True,True])
+df = df[df.Week != 'XXI']
+row_no = df.query('Year > 2020 and Week > 50').iloc[0].name
+df = df.loc[row_no:]
+df = df.fillna(0)
+df['Admits'] = pd.to_numeric(df.Admits,errors='coerce')
+df = df.dropna()
+
+df['Cinema Chain'] = df['Cinema Chain'].str.upper()
+df['Site'] = df['Site'].str.upper()
+
+
+try:
+	data_list2 = [
+		Dailydata(
+			date = row['Date'],
+			cinema=Cinema.objects.filter(cinema_name=row['Site']).first(),
+			admits = row['Admits'],
+			shows = row['Sessions'],
+			atp = row['ATP']
+		) for i, row in df.iterrows()]
+except:
+	print ("Exception: ", sys.exc_info()[0])
+	pass
+
+
+
+try:
+	Dailydata.objects.bulk_create(data_list2)
+
+except IntegrityError:
+	for data in data_list2:
+		try:
+			data.save()
+		except IntegrityError:
+			continue

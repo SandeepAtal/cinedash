@@ -1,0 +1,58 @@
+import pandas as pd
+import re, glob, math, datetime
+from datetime import datetime as dt, timedelta
+import numpy as np
+
+xxi_keys_files = glob.glob('xxi_keys*')
+xxi_admits_files = glob.glob('xxi_admits*')
+
+keys_cols = ['Cinema','Cinema Code','Movie','Movie Code','Date','Showtime','Ticket Price','URL']
+
+xxi_keys = pd.DataFrame(columns=keys_cols)
+
+for file in xxi_keys_files:
+	df_itmdt = pd.read_csv(file,names=keys_cols)
+	xxi_keys = xxi_keys.append(df_itmdt)
+
+admits_cols=['URL','Scrapped Admits','Remaining Seats','Total Admits']
+
+xxi_admits = pd.DataFrame(columns=admits_cols)
+
+for file in xxi_admits_files:
+	df_itmdt = pd.read_csv(file,names=admits_cols)
+	xxi_admits = xxi_admits.append(df_itmdt)
+
+xxi_data = pd.merge(xxi_keys,xxi_admits,how='outer',on='URL')
+
+xxi_data['NAN Admits']=xxi_data['Scrapped Admits'].apply(lambda x:math.isnan(x))
+
+scrapped_admits_mean = xxi_data['Scrapped Admits'].mean()
+remaining_seats_mean = xxi_data['Remaining Seats'].mean()
+total_admits_mean = xxi_data['Total Admits'].mean()
+total_capacity = remaining_seats_mean+total_admits_mean
+
+xxi_data['Scrapped Admits'].fillna(value=scrapped_admits_mean)
+xxi_data['Remaining Seats'].fillna(value=remaining_seats_mean)
+xxi_data['Total Admits'].fillna(value=total_admits_mean)
+
+xxi_data['Total Admits']=np.where((xxi_data['Remaining Seats']==0),total_capacity,xxi_data['Total Admits'])
+
+xxi_data['GBOR']=xxi_data['Ticket Price']*xxi_data['Total Admits']
+
+xxi_data=xxi_data.drop(['Cinema Code','Movie Code','URL','Ticket Price'],axis=1 )
+
+def get_weeknum(date_string):
+	date=dt.strptime(date_string,'%d-%m-%Y')
+	date = date-timedelta(days=2)
+	weeknum=date.isocalendar().week
+	return weeknum
+
+weeknum = get_weeknum(xxi_data['Date'][0])
+
+xxi_data['Week Number']=weeknum
+
+xxi_data.to_csv('xxi_data_week_'+str(weeknum)+'.csv')
+
+xxi_summary = pd.pivot_table(xxi_data,index=['Week Number','Cinema','Date','Movie'],values=['Total Admits','Remaining Seats','GBOR'],aggfunc= np.sum)
+
+xxi_summary.to_csv('xxi_summary_week_'+str(weeknum)+'.csv')

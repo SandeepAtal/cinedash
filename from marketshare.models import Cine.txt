@@ -1,0 +1,43 @@
+from marketshare.models import Cinema, Dailydata
+from datetime import datetime as dt, timedelta
+import pandas as pd
+
+sdate = '2022-01-01'
+edate = dt.today()
+
+range = pd.date_range(sdate,edate-timedelta(days=1),freq='d')
+
+data = pd.DataFrame(list(Dailydata.objects.all().values()))
+data = data[['cinema_id','date']]
+data = data.dropna(axis=0)
+
+cinemas = pd.DataFrame(list(Cinema.objects.all().values('id','chain')))
+cinemas.columns = ['cinema_id','chain']
+
+data = data.merge(cinemas,how='left',on='cinema_id')
+data = data.pivot_table(index='date',columns='chain')
+df = pd.DataFrame(range, columns=['date'])
+data.reset_index(inplace=True)
+column_list = [x[0] if x[1] =='' else x[1] for x in data.columns]
+data.columns = column_list
+df['date'] = df['date'].apply(lambda x:dt.strftime(x,'%Y-%m-%d'))
+data = data.merge(df,how='left',on='date')
+data=data[data.isna().any(axis=1)]
+
+
+sdate = '2022-01-01'
+edate = dt.today()
+range = pd.date_range(sdate,edate-timedelta(days=1),freq='d')
+data = pd.DataFrame(list(Dailydata.objects.all().values()))
+data = data[['cinema_id','date']]
+data = data.dropna(axis=0)
+cinemas = pd.DataFrame(list(Cinema.objects.all().values('id','chain')))
+cinemas.columns = ['cinema_id','chain']
+data = data.merge(cinemas,how='outer',on='cinema_id')
+data = data.pivot_table(index='date',columns='chain')
+df = pd.DataFrame(range, columns=['date'])
+data.reset_index(inplace=True)
+column_list = [x[0] if x[1] =='' else x[1] for x in data.columns]
+data.columns = column_list
+df['date'] = df['date'].apply(lambda x:dt.strftime(x,'%Y-%m-%d'))
+

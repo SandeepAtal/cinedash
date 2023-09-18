@@ -1,0 +1,7 @@
+<h1>Login Here</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    {{form.as_p}}
+    <button style="color:blue" class="btn btn-outline-info" type="submit">Login</button>
+</form>

@@ -1,0 +1,60 @@
+<head>
+    <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+</head>
+<h1>This is data upload page</h1>
+
+<h2>How to upload data:</h2>
+<div>
+    <p>1. Multiple files can be uploaded in one go.</p>
+    <p>2. Upload XXI files from the XXI secion & CGV files from CGV section.</p>
+    <p>3. For a given day or days, upload both keys and admits file/s. Do not upload only keys file or only admits file for any day or days.</p>
+    <p>4. Once uploaded, the data can only be changed from admin panel. So, be careful while uploading</p>
+    <p>5. One file shall contain one day's data. Do not upload multiple days' data through a single file</p>
+    <p>6. Name of files are important. Please make sure file names are in following format:</p>
+        <p>a. CGV keys files: cgv_keys ddmmyy.csv</p>
+        <p>b. CGV admits files: cgv_admits_ddmmyy.csv</p>
+        <p>c. XXI Keys files: xxi_keys_ddmmyy.csv</p>
+        <p>d. XXI admits files: xxi_admits_ddmmyy.csv</p>
+</div>
+
+
+<h2>CGV Data Upload</h2>
+
+<form action="/upload-data/upload-successful2" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form }}
+    <input type="submit" value="Submit">
+</form>
+
+<h2>XXI Data Upload</h2>
+
+<form action="/upload-data/upload-successful1" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form }}
+    <input type="submit" value="Submit">
+</form>
+
+<h2>Cinepolis Data Upload</h2>
+
+<form action="/upload-data/upload-successful" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form }}
+    <input type="submit" value="Submit">
+</form>
+
+<h2>Missing Data</h2>
+<p>Data of following days is missing</p>
+<div>
+    {{df_html|safe}}
+</div>
+
+<script>
+$(document)
+  .ready(function () {
+    $('#my_id')
+      .DataTable();
+  });
+</script>
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.css">
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.js"></script>
