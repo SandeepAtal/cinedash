@@ -18,8 +18,8 @@ from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
-    path('',include("authentication.urls")),
+#    path('',include("authentication.urls")),
     path('admin/', admin.site.urls),
-    path('marketshare/', include("marketshare.urls")),
-    path('upload-data/', include("data_upload.urls")),
+    # path('marketshare/', include("marketshare.urls")),
+    # path('upload-data/', include("data_upload.urls")),
 ]
