@@ -1,25 +1,31 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-2.2.0.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.11.2/moment.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.0.0-beta2/Chart.min.js"></script>
-<style>
-  table {
-    height:100%;
-    width: 100vw;
-  }
-</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"
+        integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"
+        integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-2.2.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.11.2/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.0.0-beta2/Chart.min.js"></script>
+    <style>
+        table {
+            width: 100%; /* Use relative width for responsiveness */
+        }
+    </style>
 
-<script>
-
-var subjectObject = JSON.parse("{{data|escapejs}}")
+    <script>
+        var subjectObject = JSON.parse("{{data|escapejs}}")
 
 window.onload = function() {
   var regionSel = document.getElementById("region");
@@ -37,86 +43,88 @@ window.onload = function() {
     }
   }
 }
-</script>
-</head>   
+    </script>
+
+</head>
 
 <body>
-<div class="row">
-  <div class="col">
-    <h1  class="text-3xl font-bold underline">Market Share</h1>
-  </div>
-  <div class="col" style="display: flex; align-items: center; text-align: right;">
-    User: {{user}}&nbsp&nbsp 
-    <a href="/logout">Logout</a>
-  </div>
-</div>
-
-
-<div class="container-fluid" style="height: 5vh; width: 100vw;">
-  <div class="row">
-    <div class="col-2">
-      Region: <select name="region" id="region">
-          <option value="" selected="selected">Select Region</option>
-        </select>
-        <br><br>
-    </div>
-    <div class="col-4">
-      Catchment: <select name="catchment" id="catchment">
-          <option value="" selected="selected">Please select Region first</option>
-        </select>
-        <br><br>
-    </div>
-    <div class="col-4">
-      Choose unit period:
-      <div class="btn-group btn-group-sm" role="group" aria-label="Small button group">
-        <input type="radio" data-toggle="button" name="unit-period" value="weekly" class="btn btn-outline-dark">&nbspWeekly  &nbsp</input>
-        <input type="radio" data-toggle="button" name="unit-period" value="monthly"  class="btn btn-outline-dark">&nbspMonthly  &nbsp</input>
-        <input type="radio" data-toggle="button" name="unit-period" value="yearly" class="btn btn-outline-dark">&nbspYearly  &nbsp</input>
-      </div>
-    </div>
-    <div class="col-2">
-      <button onclick="displayMessage()" class="btn btn-dark btn-sm">Show Chart</button>
-    </div>
-  </div>
-</div>
-
-<div class="container-fluid" id="table" style="height: 12vh !important; width: 100vw;">
-</div>
-
-
-<div class="container-fluid" style="height:34vh ; width: 100vw;">
-  <div class="row" style="height:100%; width: 100vw;">
-      <div class="col" style="height:100%; width: 50vw;">
-        <div class="chart-wrapper" style="height:100%; width: 49vw;", id="admits-chart">
-          <!-- <canvas id='c-a'></canvas> -->
+    <div class="row">
+        <div class="col">
+            <h1 class="text-3xl font-bold underline">Market Share</h1>
         </div>
-      </div>
-      <div class="col" style="height:100%; width: 50vw;">
-        <div class="chart-wrapper" style="height:100%; width: 48.6vw;", id="revenue-chart">
-            <!-- <canvas id='c-r'></canvas> -->
+        <div class="col" style="display: flex; align-items: center; text-align: right;">
+            User: {{user}}&nbsp;&nbsp; <a href="/logout">Logout</a>
         </div>
-      </div>
-  </div>
-</div>
-
-<div class="container-fluid" style="height:34vh ; width: 100vw;">
-  <div class="row" style="height:100%; width: 100vw">
-    <div class="col" style="height:100%; width: 50vw;">
-      <div class="chart-wrapper" style="height:100%; width: 49vw;", id="atp-chart">
-        <!-- <canvas id='c-t'></canvas> -->
-      </div>
-    </div>
-    <div class="col" style="height:100%; width: 50vw;">
-      <div class="chart-wrapper" style="height:100%; width: 48.6vw;", id="atp-edge">
-        <!-- <canvas id='c-t'></canvas> -->
-      </div>
     </div>
 
-  </div>
-</div>
 
-<script>
-    function displayMessage(){
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 col-md-4">
+                Region: <select name="region" id="region" class="form-select">
+                    <option value="" selected="selected">Select Region</option>
+                </select>
+                <br><br>
+            </div>
+            <div class="col-12 col-md-4">
+                Catchment: <select name="catchment" id="catchment" class="form-select">
+                    <option value="" selected="selected">Please select Region first</option>
+                </select>
+                <br><br>
+            </div>
+            <div class="col-12 col-md-2">
+                Choose unit period:
+                <div class="btn-group btn-group-sm" role="group" aria-label="Small button group">
+                    <input type="radio" data-toggle="button" name="unit-period" value="weekly"
+                        class="btn btn-outline-dark">&nbsp;Weekly&nbsp;</input>
+                    <input type="radio" data-toggle="button" name="unit-period" value="monthly"
+                        class="btn btn-outline-dark">&nbsp;Monthly&nbsp;</input>
+                    <input type="radio" data-toggle="button" name="unit-period" value="yearly"
+                        class="btn btn-outline-dark">&nbsp;Yearly&nbsp;</input>
+                </div>
+            </div>
+            <div class="col-12 col-md-2">
+                <button onclick="displayMessage()" class="btn btn-dark btn-sm">Show Chart</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid" id="table">
+        <!-- Height and width adjustments are handled by Bootstrap's grid system -->
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 col-md-6">
+                <div class="chart-wrapper" id="admits-chart">
+                    <!-- <canvas id='c-a'></canvas> -->
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="chart-wrapper" id="revenue-chart">
+                    <!-- <canvas id='c-r'></canvas> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 col-md-6">
+                <div class="chart-wrapper" id="atp-chart">
+                    <!-- <canvas id='c-t'></canvas> -->
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="chart-wrapper" id="atp-edge">
+                    <!-- <canvas id='c-t'></canvas> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+            function displayMessage(){
       let cookie = document.cookie;
       let csrfToken = cookie.substring(cookie.indexOf('=') + 1);
       var catchment = document.getElementById('catchment');
@@ -152,10 +160,10 @@ window.onload = function() {
           executeScriptElements(document.getElementById("atp-edge"))
         }})
       }
-</script>
+    </script>
 
-<script>
-function executeScriptElements(containerElement) {
+    <script>
+      function executeScriptElements(containerElement) {
   const scriptElements = containerElement.querySelectorAll("script");
 
   Array.from(scriptElements).forEach((scriptElement) => {
@@ -170,7 +178,8 @@ function executeScriptElements(containerElement) {
     scriptElement.parentNode.replaceChild(clonedElement, scriptElement);
   });
 }
-</script>
+    </script>
 
 </body>
+
 </html>
