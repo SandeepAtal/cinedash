@@ -11,6 +11,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunSQL(
-        'ALTER SEQUENCE marketshare_Dailydata_id_seq RESTART WITH 264550;'
+        'ALTER SEQUENCE marketshare_Dailydata_id_seq RESTART WITH 264551;'
     )
     ]
