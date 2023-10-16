@@ -11,19 +11,19 @@ from django.contrib.auth.decorators import login_required
 
 plt.switch_backend('agg')
 
-data_dict = {}
 
-regions = Region.objects.all()
-
-for region in regions:
-    catchments = Catchment.objects.filter(region=region)
-    region_list = []
-    for catchment in catchments:
-        region_list.append(catchment.name)
-    data_dict[region.name]=region_list
 
 @login_required()
 def index(request):
+    data_dict = {}
+    regions = Region.objects.all()
+
+    for region in regions:
+        catchments = Catchment.objects.filter(region=region)
+        region_list = []
+        for catchment in catchments:
+            region_list.append(catchment.name)
+        data_dict[region.name]=region_list
     data_json = dumps(data_dict)
     user = request.user
     return render(request, "marketshare/index.html",{'data':data_json, 'user':user})
