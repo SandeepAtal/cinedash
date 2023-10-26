@@ -28,6 +28,8 @@
     <input type="submit" value="Submit">
 </form>
 
+<h1>Single Upload</h1>
+
 <h2>XXI Data Upload</h2>
 
 <form action="/upload-data/upload-successful1" method="post" enctype="multipart/form-data">
@@ -39,6 +41,15 @@
 <h2>Cinepolis Data Upload</h2>
 
 <form action="/upload-data/upload-successful" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form }}
+    <input type="submit" value="Submit">
+</form>
+
+<h1>Bulk Upload</h1>
+
+<h2>Upload File here</h2>
+<form action="/upload-data/upload-successful4" method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form }}
     <input type="submit" value="Submit">
