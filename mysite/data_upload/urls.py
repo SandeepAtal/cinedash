@@ -6,4 +6,5 @@ urlpatterns = [
     path("upload-successful1", views.success_xxi, name="upload-successful1"),
     path("upload-successful2", views.success_cgv, name="upload-successful2"),
     path("upload-successful", views.success_cnpl, name="upload-successful"),
+    path("upload-successful4", views.success_bulk, name="upload-successful4"),
 ]

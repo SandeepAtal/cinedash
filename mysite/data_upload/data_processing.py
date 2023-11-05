@@ -163,16 +163,14 @@ def cnpl_data(request, cpl_files):
     return cpl_data
 
 def bulk_data(request, bulk_file):
-    bulk_df = pd.read_excel(bulk_file,sheet_name='Sheet1',usecols='B:G')
+    bulk_df = pd.read_excel(bulk_file,sheet_name='Sheet1',usecols='B:H')
     bulk_df = bulk_df.fillna(method='ffill')
     def get_weeknum(date):
-        date=dt.strptime(date,'%Y-%m-%d')
         date = date-timedelta(days=2)
         weeknum=date.isocalendar().week
         return weeknum
     bulk_df['week'] = bulk_df['Date'].apply(lambda x: get_weeknum(x))
-    bulk_df['movie'] = 'All'
-    bulk_df.columns = ['cinema','date','admits','shows','atp','gbor','week']
+    bulk_df.columns = ['cinema','date','admits','shows','atp','gbor','movie','week']
     bulk_df['admits'] = bulk_df['admits'].apply(lambda x: np.nan if x == 0 else x)
     bulk_df = bulk_df.drop('gbor',axis=1)
     bulk_df['movie'] = bulk_df['movie'].apply(lambda x: normalize(x))

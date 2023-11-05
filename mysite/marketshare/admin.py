@@ -4,6 +4,7 @@ from .models import Cinema, Catchment, Dailydata, Region
 # Register your models here.
 class CinemaAdmin(admin.ModelAdmin):
     list_display = ("cinema_name","chain","catchment", "no_of_screens", "no_of_seats","city")
+    search_fields = ("cinema_name","chain", "catchment__name", "city")
 
 
 class DailydataAdmin(admin.ModelAdmin):

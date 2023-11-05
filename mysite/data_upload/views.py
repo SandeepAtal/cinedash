@@ -4,7 +4,7 @@ from io import StringIO
 from django.shortcuts import render
 from .forms import UploadFileForm
 from django.http import HttpResponseRedirect
-from .data_processing import data_cgv, data_xxi, cnpl_data
+from .data_processing import data_cgv, data_xxi, cnpl_data, bulk_data
 from marketshare.models import Cinema, Dailydata
 from datetime import datetime as dt, timedelta
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -108,3 +108,22 @@ def success_cnpl(request):
     df_week = cnpl_data(request, cnpl_files)
     create_dailydata(request,df_week)
     return render(request,'data_upload/success.html',{'df_html':file})
+
+def check_cinema(df):
+    cinemas = list(Cinema.objects.all().values_list('cinema_name',flat=True).distinct())
+    cinemas_in_data = list(df['cinema'])
+    cinemas_to_create = list(set(cinemas_in_data)-set(cinemas))
+    return cinemas_to_create
+
+def success_bulk(request):
+    file = request.FILES.getlist('file_field')[0]
+    print(file)
+    df = bulk_data(request,file)
+    cinemas_to_create = check_cinema(df)
+    print(cinemas_to_create)
+    if len(cinemas_to_create)>0:
+        number_of_cinemas = len(cinemas_to_create)
+        return render(request,'data_upload/create_cinemas.html',{'cinemas':cinemas_to_create,'number_of_cinemas':number_of_cinemas})
+    else:
+        create_dailydata(request, df)
+        return render(request,'data_upload/success.html',{'df_html':file})
