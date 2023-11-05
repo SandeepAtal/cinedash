@@ -3,11 +3,12 @@ import fnmatch
 from io import StringIO
 from django.shortcuts import render
 from .forms import UploadFileForm
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, HttpResponse
 from .data_processing import data_cgv, data_xxi, cnpl_data, bulk_data
 from marketshare.models import Cinema, Dailydata
 from datetime import datetime as dt, timedelta
 from django.contrib.auth.decorators import login_required, user_passes_test
+import xlwt
 
 @user_passes_test(lambda u: u.is_superuser)
 def missing_data(request):
@@ -117,13 +118,25 @@ def check_cinema(df):
 
 def success_bulk(request):
     file = request.FILES.getlist('file_field')[0]
-    print(file)
     df = bulk_data(request,file)
     cinemas_to_create = check_cinema(df)
-    print(cinemas_to_create)
     if len(cinemas_to_create)>0:
         number_of_cinemas = len(cinemas_to_create)
         return render(request,'data_upload/create_cinemas.html',{'cinemas':cinemas_to_create,'number_of_cinemas':number_of_cinemas})
     else:
         create_dailydata(request, df)
         return render(request,'data_upload/success.html',{'df_html':file})
+    
+def download_sample_file(request):
+    response = HttpResponse(content_type='application/ms-excel')
+    response['Content-Disposition'] = 'attachment; filename="Sample Bulk Upload File.xls"'
+    wb = xlwt.Workbook(encoding='utf-8')
+    ws = wb.add_sheet("sheet1")
+    row_num = 0
+    font_style = xlwt.XFStyle()
+    font_style.font.bold = True
+    columns = ['S. No', 'Cinema', 'Date', 'Admits','Shows','ATP','GBOR', 'Movie', ]
+    for col_num in range(len(columns)):
+        ws.write(row_num, col_num, columns[col_num], font_style)
+    wb.save(response)
+    return response
