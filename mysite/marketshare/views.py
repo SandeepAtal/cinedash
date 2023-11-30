@@ -1,7 +1,7 @@
 import pandas as pd
 from datetime import datetime as dt, timedelta
 import numpy as np
-from .data_processing import create_df, graph_data_adm, graph_data_rev, graph_data_atp, graph_data_edge, catchment_table
+from .data_processing import create_df, graph_data_adm, graph_data_rev, graph_data_atp, graph_data_edge, catchment_table, movie_comparison
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
 from json import dumps
@@ -48,13 +48,16 @@ def show_graph(request):
     atp_html = dumps(atp_html)     
     edge_html = graph_data_edge(request,catchment, period)
     edge_html = dumps(edge_html)
-    table_html = catchment_table(request,catchment)
-    table_html = dumps(table_html)     
+    table_html = catchment_table(request,catchment)['html']
+    table_html = dumps(table_html) 
+    movie_html = movie_comparison(request,catchment, period)
+    movie_html = dumps(movie_html)  
     return JsonResponse({ 
         'atp_html':atp_html,
         'adm_html':adm_html,
         'rev_html':rev_html,
         'edge_html':edge_html,
         'table_html':table_html,
+        'movie_html':movie_html,
         },status=200)
     

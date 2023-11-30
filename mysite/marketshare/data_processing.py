@@ -1,6 +1,6 @@
 import pandas as pd
 from datetime import datetime as dt1, timedelta
-import datetime
+import re
 import numpy as np
 from .models import Catchment, Region, Cinema, Dailydata
 import plotly.graph_objects as go
@@ -20,8 +20,6 @@ df_format = pd.DataFrame(data = [
                 ['CPL', 'CPL-1', 'rgb(0,0,102)','rgb(255,255,255)']],
                 columns = ['Cinema Chain','Line Id','line_color', 'text_color']
                 )
-
-df_cinemas = pd.DataFrame(list(Cinema.objects.all().values()))
 
 @login_required()
 def create_df(request, catchment, period):
@@ -181,9 +179,14 @@ def share(row,column):
     string = str(value)+'/'+"{:.0%}".format(share)
     return string
 
+def get_cinema(id):
+    c_name = Cinema.objects.filter(id=id).first().cinema_name
+    return c_name
+
 @login_required()
 def catchment_table(request,catchment):
     catchment_id = Catchment.objects.filter(name=catchment).first().id
+    df_cinemas = pd.DataFrame(list(Cinema.objects.all().values()))
     df = df_cinemas[df_cinemas['catchment_id']==catchment_id]
     chain_list = list(df['chain'])
     df = df[['cinema_name','no_of_screens','no_of_seats']]
@@ -196,6 +199,9 @@ def catchment_table(request,catchment):
     df = df[list(df.columns)[:-1]]
     line_list = []
     color_string = '.dataframe '
+    color_string_2 = '.movie_comparison'
+    movie_string_m = '.movie_comparison'
+    diff_string = '.movie_comparison'
     for i in range(len(chain_list)):
         suffix = chain_list[:i].count(chain_list[i])+1
         chain = chain_list[i]+'-'+str(suffix)
@@ -203,6 +209,73 @@ def catchment_table(request,catchment):
         color = df_format[df_format['Line Id']==chain]['line_color'].iloc[0]
         text_color=df_format[df_format['Line Id']==chain]['text_color'].iloc[0]
         color_string = color_string+'th:nth-of-type('+str(i+2)+') {background: '+color+'; color: '+text_color+'; }'
+        color_string_2 = color_string_2+' thead tr:nth-of-type(2) th:nth-of-type('+str(2*i+2)+') {background: rgb(255,255,255); color: rgb(0,0,0); }'+' thead tr:nth-of-type(2) th:nth-of-type('+str(2*i+3)+') {background: rgb(255,255,255); color: rgb(0,0,0); }'
+        movie_string_m = movie_string_m+' thead tr:nth-of-type(1) th:nth-of-type('+str(i+2)+') {background: '+color+'; color: '+text_color+';}'
+        diff_string = diff_string+ ' thead tr:nth-of-type(2) th:nth-of-type('+str(i+2+2*(len(chain_list)))+') {background: '+color+'; color: '+text_color+';}'
     style = '<style>'+color_string+'.dataframe th, td { text-align: center; border: 1px solid black; }</style>'
     html = style + df.to_html(justify='center')
-    return html
+    movie_string_m = movie_string_m+color_string_2+diff_string
+    return {'html':html,'movie_string_m':movie_string_m}
+        
+
+def movie_comparison(request,catchment_name, period):
+    catchment = Catchment.objects.filter(name=catchment_name).first().id
+    cinemas = Cinema.objects.filter(catchment = catchment)
+#   df_cinemas = pd.DataFrame(list(Cinema.objects.all().values()))
+    cn = list(cinemas)
+    no_of_cinemas = len(cn)
+    data = Dailydata.objects.filter(cinema__in=cn).values()
+    df = pd.DataFrame(list(data))
+    df['year'] = df['date'].apply(lambda x: x.year) 
+    df['gbor'] = df['admits']*df['atp']
+    max_year = max(list(df['year']))
+    df = df[df['year']==max_year]
+    df['cinema_id'] = df['cinema_id'].apply(lambda x: get_cinema(x))
+    if period == 'weekly':
+        df['week'] = df['date'].apply(lambda x:(x+timedelta(days=3)).isocalendar()[1])
+        max_week = max(list(df['week']))
+        df = df[df['week']==max_week]
+        print(df)
+        df = df.pivot_table(index='movie',columns='cinema_id',values=['admits','shows'],aggfunc=np.sum)
+        df.columns = df.columns.swaplevel(0,1)
+        df.sort_index(axis=1, level=0, inplace=True)
+        df.loc['Total'] = df.sum()
+        for i in range(len(df)-1):
+            df.iloc[i] = (df.iloc[i]/df.loc['Total'])
+        print(df)
+    if period == 'monthly':
+        df['month'] = df['date'].apply(lambda x: x.month)
+        max_month = max(list(df['month']))
+        df = df[df['month']==max_month]
+        df = df.pivot_table(index='movie',columns='cinema_id',values=['admits','shows'],aggfunc=np.sum)
+    if period == 'yearly':
+        df = df.pivot_table(index='movie',columns='cinema_id',values=['admits','shows'],aggfunc=np.sum)
+#    df_html = df.to_html(classes = 'my_class" id = "my_id')
+    df = df.rename_axis(index=None)
+    for i in df.columns.get_level_values(0).unique():
+        diff = df[(i,'admits')]-df[(i,'shows')] 
+        diff = diff.drop('Total') 
+        df[('diff',i)]=diff
+        diff = diff.apply('{:.1%}'.format)
+    column_list = []
+    print(df.columns)
+    lvl_1 = []
+    lvl_2 = []
+    for cinemas in cn:
+        lvl_1.append((cinemas.cinema_name,'Adm'))
+        lvl_1.append((cinemas.cinema_name,'Shows'))
+        lvl_2.append(('Difference','----'))
+    for i in lvl_2:
+        lvl_1.append(i)
+    df.columns = pd.MultiIndex.from_tuples(lvl_1)
+    df = df.fillna('NA')
+    print(df)
+    df.iloc[:-1] = df.iloc[:-1].applymap('{:.0%}'.format)
+    # df.loc['Total'] = df.loc['Total'].apply('{:.0f}'.format)
+    print(df)
+    movie_string_m = catchment_table(request,catchment_name)['movie_string_m']
+    style = '<style>' +movie_string_m+'.movie_comparison th, td { text-align: center; border: 1px solid black; font-size:12px } .movie_comparison {table-layout: fixed ; width: 100%;} </style>'
+    html_updated = re.sub("class=\"dataframe ", "class=\"", df.to_html(classes='movie_comparison'))
+    #print(html_updated)
+    movie_html = style + html_updated
+    return movie_html

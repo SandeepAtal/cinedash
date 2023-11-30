@@ -126,6 +126,10 @@ window.onload = function() {
         </div>
     </div>
 
+    <div class="container-fluid" id="movie_table">
+        <!-- Height and width adjustments are handled by Bootstrap's grid system -->
+    </div>
+
     <script>
             function displayMessage(){
       let cookie = document.cookie;
@@ -150,6 +154,7 @@ window.onload = function() {
           atp_html = JSON.parse(response["atp_html"]);
           edge_html = JSON.parse(response["edge_html"]);
           table_html = JSON.parse(response["table_html"]);
+          movie_html = JSON.parse(response["movie_html"]);
 
           document.getElementById("table").innerHTML = table_html
           executeScriptElements(document.getElementById("table"))
@@ -161,6 +166,8 @@ window.onload = function() {
           executeScriptElements(document.getElementById("atp-chart"))
           document.getElementById("atp-edge").innerHTML = edge_html
           executeScriptElements(document.getElementById("atp-edge"))
+          document.getElementById("movie_table").innerHTML = movie_html
+          executeScriptElements(document.getElementById("movie_table"))
         }})
       }
     </script>
