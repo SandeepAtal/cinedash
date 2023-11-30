@@ -144,3 +144,7 @@ SECURE_SSL_REDIRECT=False
 SESSION_COOKIE_SECURE=False
 CSRF_COOKIE_SECURE=False
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://cine-dash.com'
+],
+
