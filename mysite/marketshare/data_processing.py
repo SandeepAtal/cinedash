@@ -261,6 +261,7 @@ def movie_comparison(request,catchment_name, period):
     print(df.columns)
     lvl_1 = []
     lvl_2 = []
+    print(cn)
     for cinemas in cn:
         lvl_1.append((cinemas.cinema_name,'Adm'))
         lvl_1.append((cinemas.cinema_name,'Shows'))
