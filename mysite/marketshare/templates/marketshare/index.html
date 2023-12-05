@@ -18,6 +18,10 @@
     <script src="https://code.jquery.com/jquery-2.2.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.11.2/moment.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.0.0-beta2/Chart.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
     <style>
         table {
             width: 100%; /* Use relative width for responsiveness */
@@ -126,9 +130,26 @@ window.onload = function() {
         </div>
     </div>
 
+    <div class="container-fluid" id="period-selector">
+        <!-- <input type="text" name="daterange" value="Select period" /> -->
+    </div>
+
     <div class="container-fluid" id="movie_table">
         <!-- Height and width adjustments are handled by Bootstrap's grid system -->
     </div>
+
+    <script>
+        $(function() {
+          $('input[name="daterange"]').daterangepicker({
+            opens: 'right',
+            showDropdowns: true,
+            minYear: 2023,
+            maxYear: parseInt(moment().format('YYYY'),10)
+          }, function(start, end, label) {
+            console.log("A new date selection was made: " + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD'));
+          });
+        });
+        </script>
 
     <script>
             function displayMessage(){
@@ -157,7 +178,6 @@ window.onload = function() {
           movie_html = JSON.parse(response["movie_html"]);
 
           document.getElementById("table").innerHTML = table_html
-          executeScriptElements(document.getElementById("table"))
           document.getElementById("admits-chart").innerHTML = chart_html
           executeScriptElements(document.getElementById("admits-chart"))
           document.getElementById("revenue-chart").innerHTML = rev_html
@@ -167,7 +187,7 @@ window.onload = function() {
           document.getElementById("atp-edge").innerHTML = edge_html
           executeScriptElements(document.getElementById("atp-edge"))
           document.getElementById("movie_table").innerHTML = movie_html
-          executeScriptElements(document.getElementById("movie_table"))
+        //   document.getElementById("period-selector").innerHTML = '<input type="text" name="daterange" value="Select period" />'
         }})
       }
     </script>
