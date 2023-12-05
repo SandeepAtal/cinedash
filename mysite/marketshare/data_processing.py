@@ -231,6 +231,7 @@ def movie_comparison(request,catchment_name, period):
     max_year = max(list(df['year']))
     df = df[df['year']==max_year]
     df['cinema_id'] = df['cinema_id'].apply(lambda x: get_cinema(x))
+    cinema_list = list(df['cinema_id'].unique())
     if period == 'weekly':
         df['week'] = df['date'].apply(lambda x:(x+timedelta(days=3)).isocalendar()[1])
         max_week = max(list(df['week']))
@@ -261,7 +262,6 @@ def movie_comparison(request,catchment_name, period):
     print(df.columns)
     lvl_1 = []
     lvl_2 = []
-    cinema_list = list(df['cinema_id'].unique())
     for cinemas in cinema_list:
         lvl_1.append((cinemas.cinema_name,'Adm'))
         lvl_1.append((cinemas.cinema_name,'Shows'))
