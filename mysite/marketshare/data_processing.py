@@ -267,6 +267,7 @@ def movie_comparison(request,catchment_name, period):
         lvl_2.append(('Difference','----'))
     for i in lvl_2:
         lvl_1.append(i)
+    print(lvl_1)
     df.columns = pd.MultiIndex.from_tuples(lvl_1)
     df = df.fillna('NA')
     print(df)
