@@ -263,8 +263,8 @@ def movie_comparison(request,catchment_name, period):
     lvl_1 = []
     lvl_2 = []
     for cinemas in cinema_list:
-        lvl_1.append((cinemas.cinema_name,'Adm'))
-        lvl_1.append((cinemas.cinema_name,'Shows'))
+        lvl_1.append((cinemas,'Adm'))
+        lvl_1.append((cinemas,'Shows'))
         lvl_2.append(('Difference','----'))
     for i in lvl_2:
         lvl_1.append(i)
