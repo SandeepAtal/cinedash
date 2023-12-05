@@ -3,9 +3,9 @@ from django.db import migrations
 
 class Migration(migrations.Migration):
 
-    # dependencies = [
-    #     ('marketshare', '0001_initial'),
-    # ]
+    dependencies = [
+        ('marketshare', '0001_initial'),
+    ]
 
     operations = [
         migrations.RunSQL(
