@@ -261,7 +261,7 @@ def movie_comparison(request,catchment_name, period):
     print(df.columns)
     lvl_1 = []
     lvl_2 = []
-    cinema_list = list(df.cinema_id.unique())
+    cinema_list = list(df['cinema_id'].unique())
     for cinemas in cinema_list:
         lvl_1.append((cinemas.cinema_name,'Adm'))
         lvl_1.append((cinemas.cinema_name,'Shows'))
