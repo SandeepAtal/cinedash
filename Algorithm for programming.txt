@@ -1,0 +1,2 @@
+Algorithm for programming
+1. Calculate total n
